@@ -52,7 +52,8 @@ def autopsy(root, vm, session, label, reason):
         status = None
         errors.append(f"Stop/query-status: {exc}")
     try:
-        (target / "registers.txt").write_text(vm.qmp.registers(), encoding="utf-8")
+        registers = "\n".join(line.rstrip() for line in vm.qmp.registers().splitlines())
+        (target / "registers.txt").write_text(registers + "\n", encoding="utf-8")
     except Exception as exc:
         errors.append(f"QMP registers: {exc}")
     try:

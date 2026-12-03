@@ -50,10 +50,15 @@ def benchmark(wire, ready_ms, memory):
     started = time.monotonic()
     _assert(wire.read(BENCH_PATH, timeout=40) == trial, "64 KiB readback differs")
     read_seconds = time.monotonic() - started
+    use_batch = wire.supports_batch()
+    blocks = [f'"J=%d\\n",{i}+17;' for i in range(100)]
+    expected = b"".join(f"J={i+17}\n".encode() for i in range(100))
     started = time.monotonic()
-    for i in range(100):
-        output = wire.execute(f'"J=%d\\n",{i}+17;')
-        _assert(output == f"J={i+17}\n".encode(), f"Wrong JIT output at block {i}")
+    if use_batch:
+        output = wire.execute_batch(blocks)
+    else:
+        output = b"".join(wire.execute(block) for block in blocks)
+    _assert(output == expected, "100-block JIT output differs")
     jit_ms = (time.monotonic() - started) * 1000
     return {
         "cold_boot_to_ready_ms": ready_ms,
@@ -63,8 +68,27 @@ def benchmark(wire, ready_ms, memory):
         "com1_write_ms": round(write_seconds * 1000, 3),
         "com1_read_ms": round(read_seconds * 1000, 3),
         "jit_loop_ms": round(jit_ms, 3),
+        "jit_transport": "batch" if use_batch else "single",
         "active_task_count": memory[1],
     }
+
+
+def _test_tool_registry(wire):
+    tools = wire.list_tools()
+    _assert(tools == ["SYS.MEM", "SYS.TASKS", "SYS.CACHE"], f"Unexpected tools {tools}")
+    raw, jit = [], []
+    for _ in range(51):
+        started = time.monotonic()
+        native = wire.call_tool("SYS.CACHE")
+        raw.append((time.monotonic() - started) * 1000)
+        started = time.monotonic()
+        replay = wire.execute('"BUDGET=%d\\n",ThKernelCacheBudget();')
+        jit.append((time.monotonic() - started) * 1000)
+        _assert(native == 8388608 and replay == b"BUDGET=8388608\n", "Native and JIT results differ")
+    wire.execute('I64 ThGateTool(){return 42;}ThRegisterTool("GATE.CHECK",&ThGateTool);')
+    _assert(wire.call_tool("GATE.CHECK") == 42, "Live tool registration failed")
+    return {"native_tool_ms": round(statistics.median(raw), 3),
+            "jit_tool_ms": round(statistics.median(jit), 3)}
 
 
 def _crc_negative(wire):
@@ -77,7 +101,7 @@ def _crc_negative(wire):
     wire.ping()
 
 
-def run_gate(manager, name, root, *, boot_timeout=15, compiler_timeout=30):
+def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30):
     disk = manager.generation(name)
     fingerprint = manager.sha(disk)
     journal = Journal(root)
@@ -86,16 +110,19 @@ def run_gate(manager, name, root, *, boot_timeout=15, compiler_timeout=30):
         with Vm(trial, trial.parent / "first-qemu.log") as vm:
             wire = Session(vm.serial)
             try:
+                deadline = vm.started + gate_timeout
                 boot_ms = ready(vm, wire, boot_timeout)
-                memory = wire.memory()
-                _assert(memory[0] > 0 and memory[1] > 0, f"Invalid live system metrics: {memory}")
                 journal.observation(vm.qmp, f"{name}_cold_boot", f"{name} · İlk soğuk açılış",
                                     f"PID {vm.process.pid}. İlk doğrulanmış PONG {boot_ms} ms.")
-                _assert(wire.execute(MEM_TEST) == b"ALLOC=522240\n", "Guest JIT/heap check failed")
-                wire.write(NONCE_PATH, nonce)
-                _assert(wire.read(NONCE_PATH) == nonce, "Guest nonce readback differs")
+                time.sleep(1)
+                memory = wire.memory()
+                _assert(memory[0] > 0 and memory[1] > 0, f"Invalid live system metrics: {memory}")
+                _assert(wire.execute(MEM_TEST, deadline=deadline) == b"ALLOC=522240\n",
+                        "Guest JIT/heap check failed")
+                wire.write(NONCE_PATH, nonce, deadline=deadline)
+                _assert(wire.read(NONCE_PATH, deadline=deadline) == nonce, "Guest nonce readback differs")
                 _crc_negative(wire)
-                compiler = wire.execute(COMPILER_TEST, timeout=compiler_timeout)
+                compiler = wire.execute(COMPILER_TEST, deadline=deadline)
                 _assert(b"COMPILER=0 SIZE=" in compiler and b" VALID=1\n" in compiler,
                         f"Compiler self-build failed: {compiler[-400:]!r}")
                 journal.observation(vm.qmp, f"{name}_compiler", f"{name} · HolyC derleyici doğrulaması",
@@ -110,6 +137,10 @@ def run_gate(manager, name, root, *, boot_timeout=15, compiler_timeout=30):
                 second_ms = ready(vm, wire, boot_timeout)
                 _assert(wire.read(NONCE_PATH) == nonce, "Cold-reboot persistence check failed")
                 fitness = benchmark(wire, boot_ms, memory)
+                if name == "gen_005":
+                    fitness.update(_test_tool_registry(wire))
+                if name in {"gen_004", "gen_005"}:
+                    time.sleep(0.9)
                 journal.observation(vm.qmp, f"{name}_fitness", f"{name} · Kalıcılık ve fitness",
                                     f"Yeni PID {vm.process.pid} ile ikinci soğuk açılış {second_ms} ms. "
                                     f"Disk nonce değeri birebir eşleşti.\n\n"

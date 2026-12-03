@@ -1,0 +1,17 @@
+{
+  "reason": "COM1 watchdog: timed out",
+  "qmp_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_events": [
+    {
+      "timestamp": {
+        "seconds": 1796265451,
+        "microseconds": 701247
+      },
+      "event": "STOP"
+    }
+  ],
+  "capture_errors": []
+}

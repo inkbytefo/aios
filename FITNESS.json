@@ -1,0 +1,94 @@
+{
+  "current": "gen_005",
+  "generations": {
+    "gen_000": {
+      "parent": null,
+      "sha256": "505e4b1c9a35cb4c12ee5099e3c64bd2c8d314d3ca841c26da929eea1f02206f",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4513.006,
+        "free_ram_bytes": 349069312,
+        "com1_rtt_ms": 0.497,
+        "com1_throughput_kbps": 186.651,
+        "com1_write_ms": 5488.158,
+        "com1_read_ms": 129.691,
+        "jit_loop_ms": 257.247,
+        "active_task_count": 6
+      }
+    },
+    "gen_001": {
+      "parent": "gen_000",
+      "sha256": "c2f6c318ebfc1a2a18e65e3d433b2c1900b2f41db4533bd9f9180331e4fcaea5",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4287.38,
+        "free_ram_bytes": 367397376,
+        "com1_rtt_ms": 0.559,
+        "com1_throughput_kbps": 426.419,
+        "com1_write_ms": 2111.984,
+        "com1_read_ms": 347.045,
+        "jit_loop_ms": 358.479,
+        "active_task_count": 3
+      }
+    },
+    "gen_002": {
+      "parent": "gen_001",
+      "sha256": "404a8c0b2813bdcfd623bdb1a89505963365c8bf1a95e373e040e7ba47ff1279",
+      "fitness": {
+        "cold_boot_to_ready_ms": 3948.079,
+        "free_ram_bytes": 367448064,
+        "com1_rtt_ms": 0.366,
+        "com1_throughput_kbps": 457.405,
+        "com1_write_ms": 2067.915,
+        "com1_read_ms": 224.533,
+        "jit_loop_ms": 173.039,
+        "active_task_count": 2
+      }
+    },
+    "gen_003": {
+      "parent": "gen_002",
+      "sha256": "6255325f25b104ce6e3ef7bbd445c131270c2dc843b1d9b3a64aeb968966e6b7",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4202.365,
+        "free_ram_bytes": 367440384,
+        "com1_rtt_ms": 0.393,
+        "com1_throughput_kbps": 480.555,
+        "com1_write_ms": 2054.71,
+        "com1_read_ms": 127.3,
+        "jit_loop_ms": 130.19,
+        "jit_transport": "batch",
+        "active_task_count": 2
+      }
+    },
+    "gen_004": {
+      "parent": "gen_003",
+      "sha256": "e0a65736da9ed4601741039e3ac03477c7ffff798756521d218e1a62b1ab0fc9",
+      "fitness": {
+        "cold_boot_to_ready_ms": 3965.636,
+        "free_ram_bytes": 493760512,
+        "com1_rtt_ms": 0.397,
+        "com1_throughput_kbps": 479.891,
+        "com1_write_ms": 2063.456,
+        "com1_read_ms": 121.572,
+        "jit_loop_ms": 128.74,
+        "jit_transport": "batch",
+        "active_task_count": 2
+      }
+    },
+    "gen_005": {
+      "parent": "gen_004",
+      "sha256": "b8096a8609f81b3a85be1d7aaadd213bf5474afe8d829a32badbd4eba5177962",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4165.725,
+        "free_ram_bytes": 493743616,
+        "com1_rtt_ms": 0.445,
+        "com1_throughput_kbps": 451.177,
+        "com1_write_ms": 2201.903,
+        "com1_read_ms": 122.188,
+        "jit_loop_ms": 142.952,
+        "jit_transport": "batch",
+        "active_task_count": 2,
+        "native_tool_ms": 0.742,
+        "jit_tool_ms": 2.883
+      }
+    }
+  }
+}

@@ -19,6 +19,9 @@ class Command(IntEnum):
     READ = 3
     WRITE = 4
     MEM = 5
+    BATCH = 6
+    TOOL = 7
+    TOOL_LIST = 8
 
 
 class WireError(RuntimeError):
@@ -97,3 +100,26 @@ class Session:
 
     def memory(self, **limit):
         return struct.unpack("<qq", self.request(Command.MEM, **limit))
+
+    def execute_batch(self, sources, **limit):
+        blocks = [source.encode("ascii") for source in sources]
+        if len(blocks) > 128 or any(not 1 <= len(block) <= 4096 or b"\0" in block for block in blocks):
+            raise ValueError("Expected up to 128 nonempty HolyC blocks of at most 4096 bytes each")
+        data = struct.pack("<H", len(blocks))
+        data += b"".join(struct.pack("<H", len(block)) + block for block in blocks)
+        return self.request(Command.BATCH, data, **limit)
+
+    def supports_batch(self):
+        try:
+            self.execute_batch([])
+        except GuestError as exc:
+            if exc.status != 2:
+                raise
+            return False
+        return True
+
+    def call_tool(self, name, **limit):
+        return struct.unpack("<q", self.request(Command.TOOL, name.encode("ascii"), **limit))[0]
+
+    def list_tools(self):
+        return self.request(Command.TOOL_LIST).decode("ascii").splitlines()

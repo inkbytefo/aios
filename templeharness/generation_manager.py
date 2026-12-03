@@ -56,6 +56,9 @@ class Generations:
             raise ValueError("Expected an ID such as gen_001")
         return self.state / f"{name}.qcow2"
 
+    def status(self):
+        return self._data()
+
     def current(self):
         return self._data()["current"]
 

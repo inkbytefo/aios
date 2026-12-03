@@ -213,22 +213,23 @@ U0 ThRun()
   U32 crc;
   th_input=MAlloc(TH_LIMIT+512);
   th_stdout=MAlloc(TH_STDOUT_LIMIT);
-  KeyDevAdd(&ThPutKey,&ThPutS,0x90000000);
+  KeyDevAdd(&ThPutKey,&ThPutS,0x20000000);
   ThUartInit;
   ThSend("TH READY 1\n",11);
   while (TRUE) {
+next_frame:
     while (ThRx!='T');
     do
       ch=ThRx;
     while (ch=='T');
     if (ch!='H')
-      continue;
+      goto next_frame;
     for (i=0;i<9;i++)
       header[i]=ThRx;
     n=*(header+1)(U32 *);
     if (n>TH_LIMIT) {
       ThTx(21);
-      continue;
+      goto next_frame;
     }
     ThTx(TH_ACK);
     for (i=0;i<n;) {
