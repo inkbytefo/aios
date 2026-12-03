@@ -1,0 +1,31 @@
+TH READY 1
+TR
+TPONG
+TR
+\m|
+TR
+8DALLOC=522240
+TR
+TR
+fB
+>n
+h%4
+TR
+TR
+TPONG
+TR
+GCR6Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+TR
+SSYS.MEM
+SYS.TASKS
+SYS.CACHE
+TR
+&LexExcept PrsUnaryTerm PrsExpression2 PrsExpression $LTRED$$BK,1$ERROR:$FG$$BK,0$ Invalid lval at "ThGateUndefinedSymbol" C:/Home/Tmp.DD.Z,1 I64 ToolMain(){return ThGateUndefinedSymbol;}
+&LexExcept PrsExpression PrsStmt PrsStmt $LTRED$$BK,1$ERROR:$FG$$BK,0$ Compiler Parse Error at "ThGateUndefinedSymbol" C:/Home/Tmp.DD.Z,1 I64 ToolMain(){return ThGateUndefinedSymbol;}
+TR
+SSYS.MEM
+SYS.TASKS
+SYS.CACHE
+TR
+TR

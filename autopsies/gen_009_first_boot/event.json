@@ -1,0 +1,17 @@
+{
+  "reason": "Expected TOOL_COMPILE_ERROR, got success",
+  "qmp_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_events": [
+    {
+      "timestamp": {
+        "seconds": 1796268402,
+        "microseconds": 801389
+      },
+      "event": "STOP"
+    }
+  ],
+  "capture_errors": []
+}

@@ -1,5 +1,5 @@
 {
-  "current": "gen_005",
+  "current": "gen_009",
   "generations": {
     "gen_000": {
       "parent": null,
@@ -88,6 +88,101 @@
         "active_task_count": 2,
         "native_tool_ms": 0.742,
         "jit_tool_ms": 2.883
+      }
+    },
+    "gen_006": {
+      "parent": "gen_005",
+      "sha256": "f984e181aaa13482346eac89b6e39ec7e5d3f69eba2f074cde6d6048ec67f9aa",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4069.402,
+        "free_ram_bytes": 2104355328,
+        "com1_rtt_ms": 0.558,
+        "com1_throughput_kbps": 399.745,
+        "com1_write_ms": 2356.711,
+        "com1_read_ms": 266.403,
+        "jit_loop_ms": 99.233,
+        "jit_transport": "batch",
+        "active_task_count": 2,
+        "ram_mib": 2048,
+        "total_pool_bytes": 2142068736,
+        "used_pool_bytes": 32228352,
+        "savevm_ms": 284.515,
+        "loadvm_ms": 85.113,
+        "baseline_512m_snapshot": {
+          "ram_mib": 512,
+          "cold_boot_to_ready_ms": 4144.554,
+          "free_ram_bytes": 493743616,
+          "savevm_ms": 150.035,
+          "loadvm_ms": 48.961
+        }
+      }
+    },
+    "gen_007": {
+      "parent": "gen_005",
+      "sha256": "e47d2cd1a4f6bf9df60a6ccc340877627bbddf33f679eec4c5b2187b92c91ee5",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4093.678,
+        "free_ram_bytes": 2104355840,
+        "com1_rtt_ms": 0.418,
+        "com1_throughput_kbps": 474.205,
+        "com1_write_ms": 2060.638,
+        "com1_read_ms": 150.59,
+        "jit_loop_ms": 122.717,
+        "jit_transport": "batch",
+        "active_task_count": 2,
+        "ram_mib": 2048,
+        "total_pool_bytes": 2142068736,
+        "used_pool_bytes": 32513536,
+        "task_watchdog_recovery_ms": 0.172,
+        "task_timeout_round_trip_ms": 152.098,
+        "task_watchdog_pid": 32
+      }
+    },
+    "gen_008": {
+      "parent": "gen_005",
+      "sha256": "bb4074382ce553cb5202272c8d4646d70497462a4c0f2726d3694cee5b3509c4",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4008.382,
+        "free_ram_bytes": 2104347136,
+        "com1_rtt_ms": 0.398,
+        "com1_throughput_kbps": 390.324,
+        "com1_write_ms": 2207.616,
+        "com1_read_ms": 478.807,
+        "jit_loop_ms": 111.416,
+        "jit_transport": "batch",
+        "active_task_count": 2,
+        "ram_mib": 2048,
+        "total_pool_bytes": 2142068736,
+        "used_pool_bytes": 32522240,
+        "task_watchdog_recovery_ms": 2.17,
+        "task_timeout_round_trip_ms": 177.903,
+        "task_watchdog_pid": 31,
+        "state_dump_rtt_ms": 2.942
+      }
+    },
+    "gen_009": {
+      "parent": "gen_005",
+      "sha256": "8bc682fe9f20124e3000e1e85b0ed297bcc72beccd20088ff78e5bd15b50b1e3",
+      "fitness": {
+        "cold_boot_to_ready_ms": 4039.183,
+        "free_ram_bytes": 2087542784,
+        "com1_rtt_ms": 0.614,
+        "com1_throughput_kbps": 426.236,
+        "com1_write_ms": 2181.525,
+        "com1_read_ms": 278.56,
+        "jit_loop_ms": 83.279,
+        "jit_transport": "batch",
+        "active_task_count": 2,
+        "ram_mib": 2048,
+        "total_pool_bytes": 2142068736,
+        "used_pool_bytes": 49350656,
+        "task_watchdog_recovery_ms": 0.293,
+        "task_timeout_round_trip_ms": 151.737,
+        "task_watchdog_pid": 30,
+        "state_dump_rtt_ms": 3.48,
+        "native_tool_ms": 0.997,
+        "arena_reset_us": 0,
+        "arena_capacity_bytes": 16777216
       }
     }
   }

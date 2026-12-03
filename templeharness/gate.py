@@ -5,6 +5,7 @@ import secrets
 import statistics
 import time
 
+from .generation_manager import PHASE3_NAMES
 from .journal import Journal, autopsy
 from .protocol import Command, GuestError, Session
 from .vm_runtime import Vm
@@ -101,13 +102,17 @@ def _crc_negative(wire):
     wire.ping()
 
 
-def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30):
+def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30, ram=None, expected_arena_bytes=None):
+    from . import runtime_gate
+
+    phase3 = name in PHASE3_NAMES
+    profile = ram if ram is not None else (2048 if name >= "gen_006" else 512)
     disk = manager.generation(name)
     fingerprint = manager.sha(disk)
     journal = Journal(root)
     nonce = secrets.token_bytes(32)
     with manager.disposable(disk, "gate") as trial:
-        with Vm(trial, trial.parent / "first-qemu.log") as vm:
+        with Vm(trial, trial.parent / "first-qemu.log", ram=profile) as vm:
             wire = Session(vm.serial)
             try:
                 deadline = vm.started + gate_timeout
@@ -125,21 +130,42 @@ def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30):
                 compiler = wire.execute(COMPILER_TEST, deadline=deadline)
                 _assert(b"COMPILER=0 SIZE=" in compiler and b" VALID=1\n" in compiler,
                         f"Compiler self-build failed: {compiler[-400:]!r}")
+                if phase3:
+                    runtime_gate.first_boot(name, vm, wire, journal)
+                first_pid = vm.process.pid
                 journal.observation(vm.qmp, f"{name}_compiler", f"{name} · HolyC derleyici doğrulaması",
                                     f"```text\n{compiler.decode('ascii', errors='replace').strip()}\n```")
             except Exception as exc:
                 autopsy(root, vm, wire, f"{name}_first_boot", exc)
                 raise
         _assert(vm.process.poll() is not None, "First QEMU PID remains alive")
-        with Vm(trial, trial.parent / "second-qemu.log") as vm:
+        with Vm(trial, trial.parent / "second-qemu.log", ram=profile) as vm:
             wire = Session(vm.serial)
             try:
                 second_ms = ready(vm, wire, boot_timeout)
                 _assert(wire.read(NONCE_PATH) == nonce, "Cold-reboot persistence check failed")
+                if phase3:
+                    _assert(vm.process.pid != first_pid, "Second boot reused the QEMU PID")
+                    _assert(wire.execute(MEM_TEST) == b"ALLOC=522240\n", "Second boot JIT failed")
+                    _crc_negative(wire)
+                    second_compiler = wire.execute(COMPILER_TEST)
+                    _assert(b"COMPILER=0 SIZE=" in second_compiler and b" VALID=1\n" in second_compiler,
+                            f"Second compiler self-build failed: {second_compiler[-400:]!r}")
+                    journal.observation(vm.qmp, f"{name}_second_compiler",
+                                        f"{name} · İkinci HolyC derleyici doğrulaması",
+                                        f"PID {vm.process.pid}.\n\n```text\n"
+                                        f"{second_compiler.decode('ascii').strip()}\n```")
                 fitness = benchmark(wire, boot_ms, memory)
+                if phase3:
+                    fitness["ram_mib"] = profile
+                    fitness.update(runtime_gate.second_boot(name, vm, wire, journal, expected_arena_bytes))
+                    if name == "gen_006":
+                        row = runtime_gate.snapshot(vm, wire, journal, "gen_006_snapshot", second_ms,
+                                                    wire.memory_info())
+                        fitness.update(savevm_ms=row["savevm_ms"], loadvm_ms=row["loadvm_ms"])
                 if name == "gen_005":
                     fitness.update(_test_tool_registry(wire))
-                if name in {"gen_004", "gen_005"}:
+                if phase3 or name in {"gen_004", "gen_005"}:
                     time.sleep(0.9)
                 journal.observation(vm.qmp, f"{name}_fitness", f"{name} · Kalıcılık ve fitness",
                                     f"Yeni PID {vm.process.pid} ile ikinci soğuk açılış {second_ms} ms. "

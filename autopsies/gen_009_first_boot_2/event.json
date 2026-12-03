@@ -1,0 +1,17 @@
+{
+  "reason": "Invalid COM1 response header: b'\\x8ch', 0",
+  "qmp_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_events": [
+    {
+      "timestamp": {
+        "seconds": 1796268481,
+        "microseconds": 115347
+      },
+      "event": "STOP"
+    }
+  ],
+  "capture_errors": []
+}

@@ -116,7 +116,7 @@ class Qmp:
 
 
 class Vm:
-    def __init__(self, disk, log, *, qemu=None, ram=512):
+    def __init__(self, disk, log, *, qemu=None, ram=2048):
         self.disk = Path(disk).resolve()
         self.log = Path(log)
         self.qemu = qemu or os.environ.get("TEMPLE_QEMU", "qemu-system-x86_64")

@@ -1,0 +1,17 @@
+{
+  "reason": "timed out",
+  "qmp_status": {
+    "status": "running",
+    "running": true
+  },
+  "qmp_events": [
+    {
+      "timestamp": {
+        "seconds": 1796268120,
+        "microseconds": 792813
+      },
+      "event": "STOP"
+    }
+  ],
+  "capture_errors": []
+}

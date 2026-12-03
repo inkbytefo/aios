@@ -12,6 +12,10 @@ import subprocess
 import tempfile
 
 
+PHASE3_BASE = "gen_005"
+PHASE3_NAMES = tuple(f"gen_{index:03d}" for index in range(6, 10))
+
+
 class Generations:
     def __init__(self, directory):
         self.state = Path(directory).resolve()
@@ -108,20 +112,41 @@ class Generations:
             raise RuntimeError(f"Unexpected backing image: {path}")
         return path.stem
 
+    def required_parent(self, name):
+        current = self.current()
+        if name in PHASE3_NAMES:
+            index = PHASE3_NAMES.index(name)
+            predecessor = PHASE3_NAMES[index - 1] if index else PHASE3_BASE
+            if current != predecessor:
+                raise RuntimeError(f"{name} requires {predecessor} to be current")
+            return PHASE3_BASE
+        return current
+
     def promote(self, name, result):
         disk = self.generation(name)
         data = self._data()
         if name in data["generations"] or result["disk_sha256"] != self.sha(disk):
             raise RuntimeError("Promotion must use a successful gate for the exact candidate")
         parent = self.parent(disk)
-        if parent != data["current"]:
-            raise RuntimeError("Candidate must branch from the current healthy generation")
+        if parent != self.required_parent(name):
+            raise RuntimeError("Candidate has an unexpected backing generation")
         self.tool("check", disk)
         disk.chmod(0o444)
         data["generations"][name] = {"parent": parent, "sha256": result["disk_sha256"],
                                      "fitness": result["fitness"]}
         data["current"] = name
         self._save(data)
+        self.write_checksums()
+
+    def write_checksums(self):
+        lines = [f"{item['sha256']}  {name}.qcow2\n"
+                 for name, item in sorted(self._data()["generations"].items())]
+        with tempfile.NamedTemporaryFile(mode="w", encoding="ascii", dir=self.state,
+                                         delete=False) as stream:
+            stream.writelines(lines)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(stream.name, self.state / "SHA256SUMS.txt")
 
     def discard(self, name):
         if name in self._data()["generations"]:

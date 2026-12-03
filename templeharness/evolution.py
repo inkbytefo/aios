@@ -180,7 +180,7 @@ def evolve(manager, name):
     base = manager.status()["generations"][parent]["fitness"]
     disk = manager.branch(name)
     try:
-        with Vm(disk, manager.state / f"{name}-apply.log") as vm:
+        with Vm(disk, manager.state / f"{name}-apply.log", ram=512) as vm:
             com = Session(vm.serial)
             try:
                 ready(vm, com, 15)
@@ -194,7 +194,7 @@ def evolve(manager, name):
         result = run_gate(manager, name, ROOT)
         if name == "gen_004":
             with manager.disposable(disk, "kernel-proof") as proof:
-                with Vm(proof, proof.parent / "kernel.log") as vm:
+                with Vm(proof, proof.parent / "kernel.log", ram=512) as vm:
                     com = Session(vm.serial)
                     ready(vm, com, 15)
                     value = com.execute('"CACHE_BUDGET=%d\\n",ThKernelCacheBudget();')

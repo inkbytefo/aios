@@ -22,6 +22,22 @@ class Command(IntEnum):
     BATCH = 6
     TOOL = 7
     TOOL_LIST = 8
+    EXEC_TIMED = 9
+    STATE_DUMP = 10
+    TOOL_REGISTER = 11
+    TOOL_REMOVE = 12
+    ARENA_INFO = 13
+    ARENA_RESET = 14
+
+
+class Status(IntEnum):
+    BAD_CRC = 1
+    BAD_REQUEST = 2
+    FAILURE = 3
+    STDOUT_TRUNCATED = 4
+    TASK_TIMEOUT = 5
+    RUNTIME_EXCEPT = 6
+    TOOL_COMPILE_ERROR = 7
 
 
 class WireError(RuntimeError):
@@ -32,7 +48,17 @@ class GuestError(WireError):
     def __init__(self, status, payload):
         self.status = status
         self.payload = payload
-        super().__init__(f"Guest status {status}: {payload.decode('ascii', errors='replace')}")
+        label = Status(status).name if status in Status._value2member_map_ else str(status)
+        super().__init__(f"Guest status {label}: {payload.decode('ascii', errors='replace')}")
+
+    @property
+    def fields(self):
+        return key_values(self.payload)
+
+
+def key_values(payload):
+    return dict(line.split("=", 1) for line in payload.decode("ascii").splitlines())
+
 
 
 class Session:
@@ -89,8 +115,15 @@ class Session:
         if self.request(Command.PING, **limit) != b"PONG":
             raise WireError("Unexpected PING response")
 
-    def execute(self, source, **limit):
-        return self.request(Command.EXEC, source.encode("ascii"), **limit)
+    def execute(self, source, *, timeout_ms=None, **limit):
+        data = source.encode("ascii")
+        if timeout_ms is None:
+            return self.request(Command.EXEC, data, **limit)
+        if not 1 <= timeout_ms <= 120_000:
+            raise ValueError("Guest execution timeout must be between 1 and 120000 ms")
+        limit.setdefault("timeout", timeout_ms / 1000 + 5)
+        return self.request(Command.EXEC_TIMED, struct.pack("<I", timeout_ms) + data, **limit)
+
 
     def read(self, path, **limit):
         return self.request(Command.READ, path.encode("ascii"), **limit)
@@ -99,7 +132,16 @@ class Session:
         self.request(Command.WRITE, path.encode("ascii") + b"\0" + data, **limit)
 
     def memory(self, **limit):
-        return struct.unpack("<qq", self.request(Command.MEM, **limit))
+        stats = self.memory_info(**limit)
+        return stats["contiguous_free_bytes"], stats["active_task_count"]
+
+    def memory_info(self, **limit):
+        response = self.request(Command.MEM, **limit)
+        names = ("contiguous_free_bytes", "active_task_count", "total_pool_bytes", "used_pool_bytes")
+        if len(response) not in (16, 32):
+            raise WireError(f"Unexpected MEM response size {len(response)}")
+        return dict(zip(names, struct.unpack(f"<{len(response) // 8}q", response)))
+
 
     def execute_batch(self, sources, **limit):
         blocks = [source.encode("ascii") for source in sources]
@@ -119,7 +161,25 @@ class Session:
         return True
 
     def call_tool(self, name, **limit):
-        return struct.unpack("<q", self.request(Command.TOOL, name.encode("ascii"), **limit))[0]
+        return struct.unpack("<q", self.request(Command.TOOL, name.upper().encode("ascii"), **limit))[0]
 
-    def list_tools(self):
-        return self.request(Command.TOOL_LIST).decode("ascii").splitlines()
+    def list_tools(self, **limit):
+        return self.request(Command.TOOL_LIST, **limit).decode("ascii").splitlines()
+
+
+    def state_dump(self, **limit):
+        return key_values(self.request(Command.STATE_DUMP, **limit))
+
+    def register_tool(self, name, source, **limit):
+        self.request(Command.TOOL_REGISTER, name.upper().encode("ascii") + b"\0" + source, **limit)
+
+    def remove_tool(self, name, **limit):
+        self.request(Command.TOOL_REMOVE, name.upper().encode("ascii"), **limit)
+
+    def arena(self, *, reset=False, **limit):
+        response = self.request(Command.ARENA_RESET if reset else Command.ARENA_INFO, **limit)
+        capacity, used, reset_us = struct.unpack("<qqq", response)
+        stats = {"capacity_bytes": capacity, "used_bytes": used}
+        if reset:
+            stats["reset_us"] = reset_us
+        return stats
