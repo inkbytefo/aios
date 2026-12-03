@@ -33,28 +33,37 @@ def temple_archive(source):
 
 
 def provision(disk, qemu_img):
+    def install(fs):
+        fs.writebytes("/Home/HarnessDaemon.HC", (ROOT / "guest/HarnessDaemon.HC").read_bytes())
+        home = (b'#include "C:/Home/HarnessDaemon.HC"\nThStart;\n'
+                b'#include "C:/HomeSys.HC.Z"\n')
+        fs.writebytes("/Home/HomeSys.HC.Z", temple_archive(home))
+
+    edit_fat_overlay(disk, qemu_img, install, install_boot=True)
+
+
+def edit_fat_overlay(disk, qemu_img, edit, *, install_boot=False):
+    """Patch only changed raw clusters into a stopped writable qcow2 layer."""
     from pyfatfs.PyFatFS import PyFatFS
 
     qemu_io = str(Path(qemu_img).with_name("qemu-io")) if "/" in qemu_img else "qemu-io"
     with tempfile.TemporaryDirectory(dir=disk.parent) as directory:
         scratch = Path(directory)
-        original, modified = scratch / "stock.raw", scratch / "provisioned.raw"
+        original, modified = scratch / "original.raw", scratch / "modified.raw"
         _tool(qemu_img, "convert", "-f", "qcow2", "-O", "raw", disk, original)
         _tool(qemu_img, "convert", "-f", "qcow2", "-O", "raw", disk, modified)
         offset = _partition(modified)
         with PyFatFS(str(modified), offset=offset) as fs:
-            fs.writebytes("/Home/HarnessDaemon.HC", (ROOT / "guest/HarnessDaemon.HC").read_bytes())
-            home = (b'#include "C:/Home/HarnessDaemon.HC"\nThStart;\n'
-                    b'#include "C:/HomeSys.HC.Z"\n')
-            fs.writebytes("/Home/HomeSys.HC.Z", temple_archive(home))
+            edit(fs)
 
-        _tool("as", "--32", "-o", "chain.o", ROOT / "guest/ChainC.S", cwd=scratch)
-        _tool("objcopy", "-O", "binary", "-j", ".text", "chain.o", "chain.bin", cwd=scratch)
-        chain = (scratch / "chain.bin").read_bytes()
-        if len(chain) > 440:
-            raise RuntimeError("MBR program exceeds boot-code area")
-        with modified.open("r+b") as raw:
-            raw.write(chain.ljust(440, b"\0"))
+        if install_boot:
+            _tool("as", "--32", "-o", "chain.o", ROOT / "guest/ChainC.S", cwd=scratch)
+            _tool("objcopy", "-O", "binary", "-j", ".text", "chain.o", "chain.bin", cwd=scratch)
+            chain = (scratch / "chain.bin").read_bytes()
+            if len(chain) > 440:
+                raise RuntimeError("MBR program exceeds boot-code area")
+            with modified.open("r+b") as raw:
+                raw.write(chain.ljust(440, b"\0"))
 
         # Only changed blocks land in the overlay. The stock disk is never writable.
         with original.open("rb") as old, modified.open("rb") as new:

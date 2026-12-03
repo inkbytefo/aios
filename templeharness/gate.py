@@ -102,10 +102,10 @@ def _crc_negative(wire):
     wire.ping()
 
 
-def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30, ram=None, expected_arena_bytes=None):
+def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30, ram=None, expected_arena_bytes=None, model_reference=None):
     from . import runtime_gate
 
-    phase3 = name in PHASE3_NAMES
+    phase3 = name in PHASE3_NAMES or name == "gen_010"
     profile = ram if ram is not None else (2048 if name >= "gen_006" else 512)
     disk = manager.generation(name)
     fingerprint = manager.sha(disk)
@@ -159,6 +159,11 @@ def run_gate(manager, name, root, *, boot_timeout=15, gate_timeout=30, ram=None,
                 if phase3:
                     fitness["ram_mib"] = profile
                     fitness.update(runtime_gate.second_boot(name, vm, wire, journal, expected_arena_bytes))
+                    if name == "gen_010":
+                        from .phase4 import verify_tokens
+                        if model_reference is None:
+                            raise ValueError("gen_010 requires the THLM1 reference package")
+                        fitness.update(verify_tokens(vm, wire, journal, model_reference))
                     if name == "gen_006":
                         row = runtime_gate.snapshot(vm, wire, journal, "gen_006_snapshot", second_ms,
                                                     wire.memory_info())

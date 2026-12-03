@@ -28,6 +28,7 @@ class Command(IntEnum):
     TOOL_REMOVE = 12
     ARENA_INFO = 13
     ARENA_RESET = 14
+    TOOL_INVOKE = 15
 
 
 class Status(IntEnum):
@@ -38,6 +39,7 @@ class Status(IntEnum):
     TASK_TIMEOUT = 5
     RUNTIME_EXCEPT = 6
     TOOL_COMPILE_ERROR = 7
+    PROGRESS = 8
 
 
 class WireError(RuntimeError):
@@ -93,7 +95,7 @@ class Session:
         if self._receive(1, deadline) != ACK:
             raise WireError("Guest refused a COM1 chunk")
 
-    def request(self, cmd, data=b"", *, timeout=10, deadline=None, damage_crc=False):
+    def request(self, cmd, data=b"", *, timeout=10, deadline=None, damage_crc=False, on_progress=None):
         if len(data) > MAX_PAYLOAD:
             raise ValueError("Payload exceeds frame limit")
         deadline = time.monotonic() + timeout if deadline is None else deadline
@@ -101,15 +103,20 @@ class Session:
         self._send(HEADER.pack(b"TH", cmd, len(data), crc), deadline)
         for start in range(0, len(data), CHUNK):
             self._send(data[start:start + CHUNK], deadline)
-        magic, status, size, expected = HEADER.unpack(self._receive(HEADER.size, deadline))
-        if magic != b"TR" or size > MAX_PAYLOAD:
-            raise WireError(f"Invalid COM1 response header: {magic!r}, {size}")
-        response = self._receive(size, deadline)
-        if zlib.crc32(response, zlib.crc32(struct.pack("<BI", status, size))) != expected:
-            raise WireError("Guest reply CRC32 failed")
-        if status:
-            raise GuestError(status, response)
-        return response
+        while True:
+            magic, status, size, expected = HEADER.unpack(self._receive(HEADER.size, deadline))
+            if magic != b"TR" or size > MAX_PAYLOAD:
+                raise WireError(f"Invalid COM1 response header: {magic!r}, {size}")
+            response = self._receive(size, deadline)
+            if zlib.crc32(response, zlib.crc32(struct.pack("<BI", status, size))) != expected:
+                raise WireError("Guest reply CRC32 failed")
+            if status == Status.PROGRESS and cmd == Command.TOOL_INVOKE:
+                if on_progress:
+                    on_progress(response)
+                continue
+            if status:
+                raise GuestError(status, response)
+            return response
 
     def ping(self, **limit):
         if self.request(Command.PING, **limit) != b"PONG":
@@ -183,3 +190,27 @@ class Session:
         if reset:
             stats["reset_us"] = reset_us
         return stats
+
+
+    def invoke_tool(self, name, argument, **limit):
+        response = self.request(Command.TOOL_INVOKE, name.upper().encode("ascii") + b"\0" + argument,
+                                **limit)
+        if len(response) < 8:
+            raise WireError("Invalid tool result")
+        return struct.unpack_from("<q", response)[0], response[8:]
+
+    def generate(self, prompt, max_tokens=32, temperature=0, **limit):
+        raw = prompt.encode("utf-8")
+        if not 1 <= max_tokens <= 128 or not 0 <= temperature <= 5 or len(raw) > 480 or b"\0" in raw:
+            raise ValueError("MiniLM expects 1–128 tokens, temperature 0–5 and up to 480 UTF-8 prompt bytes")
+        limit.setdefault("timeout", 120)
+        argument = struct.pack("<HHd", max_tokens, len(raw), temperature) + raw
+        count, output = self.invoke_tool("LLM_GENERATE", argument, **limit)
+        if count < 0:
+            raise WireError(f"MiniLM generation failed ({count}): {output.decode('ascii', errors='replace')}")
+        fields = key_values(output)
+        return {"count": count, "tokens": list(map(int, fields["tokens"].split())),
+                "prompt_tokens": list(map(int, fields["prompt_tokens"].split())),
+                "tokens_per_second": float(fields["tokens_per_second"]),
+                "arena_bytes": int(fields["arena_bytes"]),
+                "text": bytes.fromhex(fields["text_hex"]).decode("utf-8", errors="replace")}

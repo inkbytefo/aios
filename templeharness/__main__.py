@@ -82,6 +82,8 @@ def _operate(manager, args):
             elif args.command == "mem":
                 stats = wire.memory_info()
                 _print({"free_ram_bytes": stats["contiguous_free_bytes"], **stats})
+            elif args.command == "generate":
+                _print(wire.generate(args.prompt, args.max_tokens, args.temperature))
             elif args.command == "state-dump":
                 _print(wire.state_dump())
             elif args.command in {"arena-info", "arena-reset"}:
@@ -124,15 +126,23 @@ def main(argv=None):
     commands.add_parser("status")
     setup = commands.add_parser("setup")
     setup.add_argument("stock_qcow2", type=Path)
+    model = commands.add_parser("evolve-model")
+    model.add_argument("model", type=Path)
     for name in ("branch", "verify", "promote", "discard", "chaos", "mem", "exec", "read",
                  "apply", "evolve", "tool", "tools", "batch", "state-dump",
-                 "tool-register", "tool-list", "tool-call", "tool-remove", "arena-info", "arena-reset"):
+                 "tool-register", "tool-list", "tool-call", "tool-remove", "arena-info", "arena-reset", "generate"):
         command = commands.add_parser(name)
         command.add_argument("gen", choices=(*STEPS, *PHASE3_NAMES) if name == "evolve" else None)
         if name in {"tool", "tool-call", "tool-register", "tool-remove"}:
             command.add_argument("name")
             if name == "tool-register":
                 command.add_argument("source", type=Path)
+        elif name == "generate":
+            command.add_argument("prompt")
+            command.add_argument("--max-tokens", type=int, default=32)
+            command.add_argument("--temperature", type=float, default=0)
+        elif name in {"verify", "promote"}:
+            command.add_argument("--model", type=Path, help="THLM1 package for the gen_010 token gate")
         elif name == "evolve":
             command.add_argument("--arena-mib", type=_arena_size, default=16)
         elif name == "batch":
@@ -152,6 +162,9 @@ def main(argv=None):
         with manager.locked():
             if args.command == "setup":
                 _print(_setup(manager, args.stock_qcow2))
+            elif args.command == "evolve-model":
+                from .phase4 import evolve_model
+                _print(evolve_model(manager, args.model))
             elif args.command == "status":
                 _print(manager.status())
             elif args.command == "branch":
@@ -166,8 +179,14 @@ def main(argv=None):
                     _writable_candidate(manager, args.gen)
                     if args.gen in PHASE3_NAMES and args.ram not in (None, 2048):
                         raise ValueError("Phase 3 promotion requires the 2048 MiB profile")
+                model_reference = None
+                if args.gen == "gen_010":
+                    from .minilm import Model
+                    if not args.model:
+                        raise ValueError("Use --model with the packed THLM1 file for gen_010")
+                    model_reference = Model(args.model)
                 try:
-                    result = run_gate(manager, args.gen, ROOT, ram=args.ram)
+                    result = run_gate(manager, args.gen, ROOT, ram=args.ram, model_reference=model_reference)
                 except Exception:
                     if args.command == "promote":
                         manager.discard(args.gen)

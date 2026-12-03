@@ -1,8 +1,8 @@
 # TempleHarness / Temple AI-OS
 
-TempleOS 5.03 üzerinde COM1 ile çalışan HolyC çalışma ortamı. Host, gerçek QEMU süreçlerinden tanılama ve görüntü alır. Disk değişiklikleri qcow2 overlay’lerinde denenir. Son doğrulanmış nesil `gen_009`.
+TempleOS 5.03 üzerinde COM1 ile çalışan HolyC çalışma ortamı. Host, gerçek QEMU süreçlerinden tanılama ve görüntü alır. Disk değişiklikleri qcow2 overlay’lerinde denenir. Son doğrulanmış nesil `gen_010`.
 
-![Temple AI-OS gen_009 telemetri ekranı](screenshots/090_gen_009_state_dump.png)
+![Temple AI-OS gen_010 MiniLM kokpiti](screenshots/122_gen_010_minilm.png)
 
 [Fitness tablosu](FITNESS.md) · [Kronolojik günlük](JOURNAL.md) · [Triple fault raporu](autopsies/triple_fault/event.json)
 
@@ -41,7 +41,7 @@ for gen in gen_001 gen_002 gen_003 gen_004 gen_005 gen_006 gen_007 gen_008 gen_0
 done
 ```
 
-Kendi adayın için `branch gen_010`, `apply gen_010 --file C:/Home/Example.HC Example.HC` ve `promote gen_010` kullanılır. `apply` da dosyayı guest’ten okuyarak yazımı doğrular. `exec`, `read`, `mem`, `batch`, `tools` ve `tool` tek kullanımlık çalışma overlay’inde çalışır. Kalıcı değişiklikler için yazılabilir aday kullanılır. `verify` seçilen nesli yeniden ölçer. `chaos` yetkili guest test diskinde iki hata enjekte eder ve sağlıklı nesilden yeni süreç açar.
+Kendi adayın için `branch gen_011`, `apply gen_011 --file C:/Home/Example.HC Example.HC` ve `promote gen_011` kullanılır. `apply` da dosyayı guest’ten okuyarak yazımı doğrular. `exec`, `read`, `mem`, `batch`, `tools` ve `tool` tek kullanımlık çalışma overlay’inde çalışır. Kalıcı değişiklikler için yazılabilir aday kullanılır. `verify` seçilen nesli yeniden ölçer. `chaos` yetkili guest test diskinde iki hata enjekte eder ve sağlıklı nesilden yeni süreç açar.
 
 ## Mimari
 
@@ -66,11 +66,11 @@ Kendi adayın için `branch gen_010`, `apply gen_010 --file C:/Home/Example.HC E
 Araç kaynağı parametresiz bir `I64 ToolMain()` işlevi tanımlar. Örneğin `answer.HC` dosyasına `I64 ToolMain(){return 42;}` yaz. Araç adı harf, rakam ve alt çizgi içerebilir ve en fazla 23 karakterdir. Üç sistem aracı dahil toplam 12 yuva vardır. Kalıcı değişiklikler için yazılabilir bir aday kullan.
 
 ```sh
-python -m templeharness branch gen_010
-python -m templeharness tool-register gen_010 answer answer.HC
-python -m templeharness tool-list gen_010
-python -m templeharness tool-call gen_010 answer
-python -m templeharness tool-remove gen_010 answer
+python -m templeharness branch gen_011
+python -m templeharness tool-register gen_011 answer answer.HC
+python -m templeharness tool-list gen_011
+python -m templeharness tool-call gen_011 answer
+python -m templeharness tool-remove gen_011 answer
 ```
 
 Her CLI komutu ayrı bir QEMU süreci açar. Araç kaydı ve kaldırma aday diske yazılır. Arena tahsisi ve sıfırlama birlikte ölçülecekse aynı Python `Session` içinde `execute` ve `arena(reset=True)` çağrılarını kullan.
@@ -80,3 +80,52 @@ Her CLI komutu ayrı bir QEMU süreci açar. Araç kaydı ve kaldırma aday disk
 İstek `TH`, cevap `TR` ile başlar. Ardından bir bayt opcode veya status, dört bayt uzunluk ve dört bayt IEEE CRC32 gelir. Tamsayılar little-endian. CRC opcode ve uzunluğu da kapsar. Host başlık ve en fazla 16 baytlık her istek parçasından sonra ACK bekler. Yanıt uzunluğu en fazla 131.072 bayttır. `PING` (1), `EXEC` (2), `READ` (3), `WRITE` (4), `MEM` (5), `BATCH` (6), `TOOL_CALL` (7, eski adı `TOOL`), `TOOL_LIST` (8), `EXEC_TIMED` (9), `STATE_DUMP` (10), `TOOL_REGISTER` (11), `TOOL_REMOVE` (12), `ARENA_INFO` (13) ve `ARENA_RESET` (14) aynı çerçeveyi kullanır. `EXEC_TIMED` yükü bir little-endian `U32` milisaniye sayacı ve ardından HolyC kaynağıdır. `BATCH` yanıtı blokların stdout’unu giriş sırasına göre birleştirir.
 
 Kaynak temel sürümü Terry A. Davis’in TempleOS 5.03’üdür. Kod çalıştırma, guest içindeki ring-0 yetkisiyle gerçekleşir.
+
+## Faz 4 · MiniLM ve MCP
+
+`gen_010` diski `gen_009.qcow2` üzerine açılır. TempleOS, TinyStories 260K modelini
+`C:/Home/Models/minilm.bin` dosyasından okur. `LLM_GENERATE` aracı araç dizininden
+soğuk açılışta yüklenir. Saf HolyC motoru THLM1 satırlarını I8 ağırlık ve F64 ölçekle
+işler. KV-cache ve aktivasyonlar istek sonunda Scratchpad Arena’ya geri bırakılır.
+
+```sh
+python -m templeharness generate gen_010 'Once upon a time' --max-tokens 32
+python -m templeharness.mcp_server --generation gen_010
+python -m templeharness.agent_bridge --provider vllm \
+  --base-url http://127.0.0.1:8000/v1 --model YOUR_MODEL \
+  'Run a HolyC calculation and show the result'
+python -m templeharness.agent_bridge --provider gemini --model gemini-2.5-flash \
+  --screenshots --max-steps 8 'Inspect the guest and capture the VGA screen'
+```
+
+Gemini için `GEMINI_API_KEY` ortam değişkenini ayarla. vLLM için seçili model ve
+sunucuda function calling etkin olmalı. Köprü OpenAI uyumlu başka bir yerel
+uç noktaya da aynı `--base-url` ile bağlanabilir. İstekler, araç dönüşleri ve
+yanıtlar varsayılan olarak `state/agent-session.jsonl` dosyasına yazılır.
+
+[Codex ve genel MCP yapılandırması](docs/mcp_config_examples.json).
+`mcp_server` varsayılan olarak etkin nesli geçici bir session overlay’inde açar.
+Soğuk açılışlar arasında değişiklikleri korumak için `--session-disk /path/session.qcow2` kullan.
+Yeni dosyanın üst dizini bulunmalı. `capture_screen` MCP image içeriği ve isteğe bağlı
+piksel farkı oranı, snapshot araçları QMP `savevm` ve `loadvm` kullanır.
+
+### Modeli paketleme ve yeniden doğrulama
+
+```sh
+python tools/pack_minilm.py --source-dir /tmp/tinystories --download --output /tmp/minilm.bin
+python -m templeharness evolve-model /tmp/minilm.bin
+python -m templeharness verify gen_010 --model /tmp/minilm.bin
+python tests/phase4_integration.py
+```
+
+`evolve-model` için etkin nesil `gen_009` olmalı. Paketleyici
+[Karpathy TinyLlamas](https://huggingface.co/karpathy/tinyllamas/tree/main/stories260K)
+dizinindeki legacy llama2.c checkpoint ve tokenizer’ı kullanır. Kabul kapısı
+aynı THLM1 paketiyle hesaplanan Python ve HolyC token dizilerini karşılaştırır.
+`tests/phase4_integration.py`, STDIO üzerinden iki nesli gerçek QEMU’da açar.
+vLLM ve Gemini HTTP sözleşmelerini yerel test uçlarıyla, araç çağrılarını gerçek VM ile doğrular.
+
+COM1 opcode 15 (`TOOL_INVOKE`) NUL ile ayrılmış araç adı ve argüman baytları alır.
+Başarılı son yanıt little-endian I64 dönüş değerini ve stdout’u içerir. MiniLM’de
+ara yanıtlar (`status=8`) birer `token_id` satırıdır. MiniLM argümanları iki U16
+(üretim sınırı, prompt bayt sayısı), bir F64 (sıcaklık) ve UTF-8 prompt içerir.

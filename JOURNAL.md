@@ -1151,3 +1151,1231 @@ On imaj `qemu-img check` kontrolünü geçti. 0444 modları, backing bağlantıl
 ## 2026-12-03 · 06:32 TRT · Faz 3 · Arşivden CLI doğrulaması
 
 Arşiv ayrı dizine açıldı. Farklı QEMU açılışlarında araç kaydı, listeleme, 42 döndüren çağrı ve diskten silme doğrulandı. 150 ms sınırıyla çalışan kısa EXEC, STATE_DUMP, arena bilgisi/sıfırlama ve 512 MiB eski MEM komutu gerçek COM1 üzerinde sonuç verdi. Arşiv SHA-256 `5d2978b4876d3b2349c2e93d67626887555ed4b7f09e70b6bd6e0406370faa10`.
+
+## 2026-12-03 · 06:39 TRT · gen_010 · Hipotez
+
+Diskteki THLM1 paketinden çalışan HolyC Transformer, Python ile aynı greedy token kimliklerini üretmeli.
+
+## 2026-12-03 · 06:39 TRT · THLM1 · Ağırlık dönüşümü
+
+Paket 301367 bayt. SHA-256 `c2b0de3e7ec591911257e3fb0fec6f41699718bbae27530e456e044f2358a00b`. Mimari Config(dim=64, hidden_dim=172, n_layers=5, n_heads=8, n_kv_heads=4, vocab_size=512, seq_len=512, tied=1). QMP karesi kurulumun gen_009 adımından.
+
+![THLM1 · Ağırlık dönüşümü](screenshots/092_gen_010_weights.png)
+
+## 2026-12-03 · 06:39 TRT · MiniLM · Kalıcı araç kaydı
+
+PID 56. TOOL_REGISTER ile LLM_GENERATE kaydedildi.
+
+![MiniLM · Kalıcı araç kaydı](screenshots/093_gen_010_registered.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · İlk soğuk açılış
+
+PID 66. İlk doğrulanmış PONG 3970.729 ms.
+
+![gen_010 · İlk soğuk açılış](screenshots/094_gen_010_cold_boot.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · HolyC derleyici doğrulaması
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · HolyC derleyici doğrulaması](screenshots/095_gen_010_compiler.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · İkinci HolyC derleyici doğrulaması
+
+PID 73.
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · İkinci HolyC derleyici doğrulaması](screenshots/096_gen_010_second_compiler.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · Görev watchdog
+
+PID 73. 150 ms süre sınırı, COM1 toplamı 153.688 ms, Kill ve temizleme 0.205 ms. Aynı süreç PONG ve AFTER=42 verdi.
+
+![gen_010 · Görev watchdog](screenshots/097_gen_010_watchdog.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · STATE_DUMP ve istisna
+
+COM1 RTT 2.138 ms. Aşağıdaki seri sayaçlarıyla aynı canlı VGA karesi.
+
+```text
+code=0x0000000054534554
+frame.0=0x000000007D64EF40,ThGateThrow
+frame.1=0x000000007D65025D,ThGateThrow
+frame.2=0x000000000001D931,ExeCmdLine
+frame.3=0x000000007F5E645A,ExePutS2
+frame.4=0x000000007E830778,ThEvaluate
+frame.5=0x000000007EAFF241,ThExecWorker
+frame.6=0x000000000001CE3B,Exit
+{
+  "generation": "gen_010",
+  "uptime_ms": "8173",
+  "total_pool_bytes": "2142068736",
+  "contiguous_free_bytes": "2078538240",
+  "used_pool_bytes": "49779200",
+  "active_task_count": "3",
+  "registered_tool_count": "4",
+  "frames": "50",
+  "crc_errors": "1",
+  "recoveries": "1",
+  "last_error_status": "6",
+  "last_exception": "0x54534554",
+  "task.0": "3,TempleHarness",
+  "task.1": "0,Adam Task CPU00",
+  "task.2": "5,TH Exec"
+}
+```
+
+![gen_010 · STATE_DUMP ve istisna](screenshots/098_gen_010_state_dump.png)
+
+## 2026-12-03 · 06:39 TRT · MiniLM · Canlı token çıkışı
+
+PID 73. COM1 akışında sekizinci token, ID 261.
+
+![MiniLM · Canlı token çıkışı](screenshots/099_gen_010_live_tokens.png)
+
+## 2026-12-03 · 06:39 TRT · Otopsi · gen_010_second_boot
+
+HolyC and Python token mismatch for 'Once upon a time': [432, 383, 286, 261, 376, 432, 261, 261, 370, 280, 420, 420, 325, 325, 402, 417, 428, 412, 402, 309, 417, 354, 422, 411, 305, 417, 289, 411, 417, 411, 412, 451] versus [432, 383, 286, 261, 376, 298, 315, 421, 395, 317, 426, 338, 401, 396, 267, 337, 410, 408, 419, 292, 411, 322, 265, 282, 295, 433, 426, 385, 328, 432, 358, 394]
+
+[Adli kayıt](autopsies/gen_010_second_boot/event.json)
+
+![Otopsi · gen_010_second_boot](screenshots/100_autopsy_gen_010_second_boot.png)
+
+## 2026-12-03 · 06:39 TRT · gen_010 · Reddedildi
+
+Overlay atıldı. Sağlıklı nesil gen_009.
+
+## 2026-12-03 · 06:39 TRT · Kurtarma · gen_010
+
+gen_009 yeni PID 84 ile 4085.546 ms içinde PONG ve JIT çıktısı verdi.
+
+![Kurtarma · gen_010](screenshots/101_rollback_gen_010.png)
+
+## 2026-12-03 · 06:41 TRT · MiniLM · RoPE otopsisi
+
+İlk beş token eşleşti, altıncı token ayrıştı. HolyC postfix F64 cast bit yorumunu değiştiriyordu. RoPE üs hesabında sayısal ToF64 dönüşümüne geçtim.
+
+## 2026-12-03 · 06:41 TRT · gen_010 · Hipotez
+
+Diskteki THLM1 paketinden çalışan HolyC Transformer, Python ile aynı greedy token kimliklerini üretmeli.
+
+## 2026-12-03 · 06:41 TRT · THLM1 · Ağırlık dönüşümü
+
+Paket 301367 bayt. SHA-256 `c2b0de3e7ec591911257e3fb0fec6f41699718bbae27530e456e044f2358a00b`. Mimari Config(dim=64, hidden_dim=172, n_layers=5, n_heads=8, n_kv_heads=4, vocab_size=512, seq_len=512, tied=1). QMP karesi kurulumun gen_009 adımından.
+
+![THLM1 · Ağırlık dönüşümü](screenshots/102_gen_010_weights.png)
+
+## 2026-12-03 · 06:41 TRT · MiniLM · Kalıcı araç kaydı
+
+PID 55. TOOL_REGISTER ile LLM_GENERATE kaydedildi.
+
+![MiniLM · Kalıcı araç kaydı](screenshots/103_gen_010_registered.png)
+
+## 2026-12-03 · 06:41 TRT · gen_010 · İlk soğuk açılış
+
+PID 65. İlk doğrulanmış PONG 4429.692 ms.
+
+![gen_010 · İlk soğuk açılış](screenshots/104_gen_010_cold_boot.png)
+
+## 2026-12-03 · 06:41 TRT · gen_010 · HolyC derleyici doğrulaması
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · HolyC derleyici doğrulaması](screenshots/105_gen_010_compiler.png)
+
+## 2026-12-03 · 06:41 TRT · gen_010 · İkinci HolyC derleyici doğrulaması
+
+PID 72.
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · İkinci HolyC derleyici doğrulaması](screenshots/106_gen_010_second_compiler.png)
+
+## 2026-12-03 · 06:42 TRT · gen_010 · Görev watchdog
+
+PID 72. 150 ms süre sınırı, COM1 toplamı 152.376 ms, Kill ve temizleme 0.22 ms. Aynı süreç PONG ve AFTER=42 verdi.
+
+![gen_010 · Görev watchdog](screenshots/107_gen_010_watchdog.png)
+
+## 2026-12-03 · 06:42 TRT · gen_010 · STATE_DUMP ve istisna
+
+COM1 RTT 2.65 ms. Aşağıdaki seri sayaçlarıyla aynı canlı VGA karesi.
+
+```text
+code=0x0000000054534554
+frame.0=0x000000007D64ED40,ThGateThrow
+frame.1=0x000000007D65005D,ThGateThrow
+frame.2=0x000000000001D931,ExeCmdLine
+frame.3=0x000000007F5E645A,ExePutS2
+frame.4=0x000000007E830778,ThEvaluate
+frame.5=0x000000007EAFF241,ThExecWorker
+frame.6=0x000000000001CE3B,Exit
+{
+  "generation": "gen_010",
+  "uptime_ms": "9166",
+  "total_pool_bytes": "2142068736",
+  "contiguous_free_bytes": "2078537728",
+  "used_pool_bytes": "49779712",
+  "active_task_count": "3",
+  "registered_tool_count": "4",
+  "frames": "50",
+  "crc_errors": "1",
+  "recoveries": "1",
+  "last_error_status": "6",
+  "last_exception": "0x54534554",
+  "task.0": "3,TempleHarness",
+  "task.1": "0,Adam Task CPU00",
+  "task.2": "5,TH Exec"
+}
+```
+
+![gen_010 · STATE_DUMP ve istisna](screenshots/108_gen_010_state_dump.png)
+
+## 2026-12-03 · 06:42 TRT · MiniLM · Canlı token çıkışı
+
+PID 72. COM1 akışında sekizinci token, ID 421.
+
+![MiniLM · Canlı token çıkışı](screenshots/109_gen_010_live_tokens.png)
+
+## 2026-12-03 · 06:42 TRT · MiniLM · 640×480 kokpit
+
+PID 72. Gerçek guest üretimi ve Python referansı birebir.
+
+```json
+{
+  "prompt": "Once upon a time",
+  "requested": 32,
+  "count": 32,
+  "tokens": [
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    410,
+    408,
+    419,
+    292,
+    411,
+    322,
+    265,
+    282,
+    295,
+    433,
+    426,
+    385,
+    328,
+    432,
+    358,
+    394
+  ],
+  "prompt_tokens": [
+    1,
+    403,
+    407,
+    261,
+    378
+  ],
+  "tokens_per_second": 22.958,
+  "arena_bytes": 1323712,
+  "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+}
+```
+
+![MiniLM · 640×480 kokpit](screenshots/110_gen_010_minilm.png)
+
+## 2026-12-03 · 06:42 TRT · MiniLM · Python/HolyC token karşılaştırması
+
+```json
+[
+  {
+    "prompt": "Once upon a time",
+    "requested": 32,
+    "count": 32,
+    "tokens": [
+      432,
+      383,
+      286,
+      261,
+      376,
+      298,
+      315,
+      421,
+      395,
+      317,
+      426,
+      338,
+      401,
+      396,
+      267,
+      337,
+      410,
+      408,
+      419,
+      292,
+      411,
+      322,
+      265,
+      282,
+      295,
+      433,
+      426,
+      385,
+      328,
+      432,
+      358,
+      394
+    ],
+    "prompt_tokens": [
+      1,
+      403,
+      407,
+      261,
+      378
+    ],
+    "tokens_per_second": 22.958,
+    "arena_bytes": 1323712,
+    "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+  },
+  {
+    "prompt": "One day, Lily",
+    "requested": 24,
+    "count": 24,
+    "tokens": [
+      269,
+      368,
+      302,
+      382,
+      276,
+      337,
+      299,
+      322,
+      265,
+      282,
+      295,
+      433,
+      426,
+      342,
+      394,
+      261,
+      370,
+      268,
+      414,
+      444,
+      335,
+      261,
+      370,
+      268
+    ],
+    "prompt_tokens": [
+      1,
+      385,
+      328,
+      432,
+      317
+    ],
+    "tokens_per_second": 25.119,
+    "arena_bytes": 1323712,
+    "text": "One day, Lily and Ben were playing in the park. They saw a big box with a big b"
+  },
+  {
+    "prompt": "",
+    "requested": 12,
+    "count": 12,
+    "tokens": [
+      403,
+      407,
+      261,
+      378,
+      432,
+      383,
+      286,
+      261,
+      376,
+      298,
+      315,
+      421
+    ],
+    "prompt_tokens": [
+      1
+    ],
+    "tokens_per_second": 30.271,
+    "arena_bytes": 1323712,
+    "text": " Once upon a time, there was a little girl"
+  }
+]
+```
+
+## 2026-12-03 · 06:42 TRT · gen_010 · Kalıcılık ve fitness
+
+Yeni PID 72 ile ikinci soğuk açılış 3988.116 ms. Disk nonce değeri birebir eşleşti.
+
+```json
+{
+  "cold_boot_to_ready_ms": 4429.692,
+  "free_ram_bytes": 2087443968,
+  "com1_rtt_ms": 0.398,
+  "com1_throughput_kbps": 481.033,
+  "com1_write_ms": 2041.775,
+  "com1_read_ms": 138.065,
+  "jit_loop_ms": 239.686,
+  "jit_transport": "batch",
+  "active_task_count": 2,
+  "ram_mib": 2048,
+  "total_pool_bytes": 2142068736,
+  "used_pool_bytes": 49486848,
+  "task_watchdog_recovery_ms": 0.22,
+  "task_timeout_round_trip_ms": 152.376,
+  "task_watchdog_pid": 72,
+  "state_dump_rtt_ms": 2.65,
+  "minilm_tokens_per_second": 22.958,
+  "minilm_arena_bytes": 1323712,
+  "minilm_exact_tokens": 68,
+  "minilm_cases": [
+    {
+      "prompt": "Once upon a time",
+      "requested": 32,
+      "count": 32,
+      "tokens": [
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394
+      ],
+      "prompt_tokens": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "tokens_per_second": 22.958,
+      "arena_bytes": 1323712,
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+    },
+    {
+      "prompt": "One day, Lily",
+      "requested": 24,
+      "count": 24,
+      "tokens": [
+        269,
+        368,
+        302,
+        382,
+        276,
+        337,
+        299,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        342,
+        394,
+        261,
+        370,
+        268,
+        414,
+        444,
+        335,
+        261,
+        370,
+        268
+      ],
+      "prompt_tokens": [
+        1,
+        385,
+        328,
+        432,
+        317
+      ],
+      "tokens_per_second": 25.119,
+      "arena_bytes": 1323712,
+      "text": "One day, Lily and Ben were playing in the park. They saw a big box with a big b"
+    },
+    {
+      "prompt": "",
+      "requested": 12,
+      "count": 12,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421
+      ],
+      "prompt_tokens": [
+        1
+      ],
+      "tokens_per_second": 30.271,
+      "arena_bytes": 1323712,
+      "text": " Once upon a time, there was a little girl"
+    }
+  ]
+}
+```
+
+![gen_010 · Kalıcılık ve fitness](screenshots/111_gen_010_fitness.png)
+
+## 2026-12-03 · 06:42 TRT · gen_010 · Terfi
+
+gen_009 üzerine salt okunur overlay. SHA-256 `01182c56853f21f98ba03299ddf26fd9aa06586bb0a5a5315853ec179e4eef8a`.
+
+## 2026-12-03 · 06:43 TRT · gen_009 · MCP stdio
+
+PID 15. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_009 · MCP stdio](screenshots/112_gen_009_mcp.png)
+
+## 2026-12-03 · 06:44 TRT · gen_010 · MCP stdio
+
+PID 30. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_010 · MCP stdio](screenshots/113_gen_010_mcp.png)
+
+## 2026-12-03 · 06:45 TRT · MiniLM · Checkpoint kaynağı
+
+Karpathy tinyllamas/stories260K. stories260K.bin SHA-256 `b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696`, tok512.bin SHA-256 `037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312`.
+
+## 2026-12-03 · 06:45 TRT · MiniLM · Tam COM1 metni
+
+İlk kabul 68 tokenı eşledi. VGA son 140 karakteri gösterirken COM1’in uzun yanıtın tamamını UTF-8 olarak döndürmesi için metin tamponunu genişlettim. Son gen_010 adayında 84 tokenlı ek örnek gerçek COM1 üzerinden referans metne de karşılaştırılacak.
+
+## 2026-12-03 · 06:45 TRT · MCP · HTTP otopsisi
+
+MCP stdio üzerinden gen_009 ve gen_010 gerçek VM çağrıları geçti. Yerel HTTP sunucusu için ortam SOCKS proxy’si yanlışlıkla etkinleşti. Geri döngü trafiği doğrudan, dış Gemini trafiği sistem proxy ayarlarıyla çalışacak.
+
+## 2026-12-03 · 06:45 TRT · gen_010 · Hipotez
+
+Diskteki THLM1 paketinden çalışan HolyC Transformer, Python ile aynı greedy token kimliklerini üretmeli.
+
+## 2026-12-03 · 06:45 TRT · THLM1 · Ağırlık dönüşümü
+
+Paket 301367 bayt. SHA-256 `c2b0de3e7ec591911257e3fb0fec6f41699718bbae27530e456e044f2358a00b`. Mimari Config(dim=64, hidden_dim=172, n_layers=5, n_heads=8, n_kv_heads=4, vocab_size=512, seq_len=512, tied=1). QMP karesi kurulumun gen_009 adımından.
+
+![THLM1 · Ağırlık dönüşümü](screenshots/114_gen_010_weights.png)
+
+## 2026-12-03 · 06:45 TRT · MiniLM · Kalıcı araç kaydı
+
+PID 57. TOOL_REGISTER ile LLM_GENERATE kaydedildi.
+
+![MiniLM · Kalıcı araç kaydı](screenshots/115_gen_010_registered.png)
+
+## 2026-12-03 · 06:45 TRT · gen_010 · İlk soğuk açılış
+
+PID 67. İlk doğrulanmış PONG 4039.838 ms.
+
+![gen_010 · İlk soğuk açılış](screenshots/116_gen_010_cold_boot.png)
+
+## 2026-12-03 · 06:45 TRT · gen_010 · HolyC derleyici doğrulaması
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · HolyC derleyici doğrulaması](screenshots/117_gen_010_compiler.png)
+
+## 2026-12-03 · 06:45 TRT · gen_010 · İkinci HolyC derleyici doğrulaması
+
+PID 75.
+
+```text
+Errs:0 Warns:0 Code:2BB9F Size:2F500
+COMPILER=0 SIZE=193792 VALID=1
+```
+
+![gen_010 · İkinci HolyC derleyici doğrulaması](screenshots/118_gen_010_second_compiler.png)
+
+## 2026-12-03 · 06:46 TRT · gen_010 · Görev watchdog
+
+PID 75. 150 ms süre sınırı, COM1 toplamı 152.285 ms, Kill ve temizleme 0.209 ms. Aynı süreç PONG ve AFTER=42 verdi.
+
+![gen_010 · Görev watchdog](screenshots/119_gen_010_watchdog.png)
+
+## 2026-12-03 · 06:46 TRT · gen_010 · STATE_DUMP ve istisna
+
+COM1 RTT 3.352 ms. Aşağıdaki seri sayaçlarıyla aynı canlı VGA karesi.
+
+```text
+code=0x0000000054534554
+frame.0=0x000000007D64EF40,ThGateThrow
+frame.1=0x000000007D65025D,ThGateThrow
+frame.2=0x000000000001D931,ExeCmdLine
+frame.3=0x000000007F5E645A,ExePutS2
+frame.4=0x000000007E830740,ThEvaluate
+frame.5=0x000000007EAFF149,ThExecWorker
+frame.6=0x000000000001CE3B,Exit
+{
+  "generation": "gen_010",
+  "uptime_ms": "7948",
+  "total_pool_bytes": "2142068736",
+  "contiguous_free_bytes": "2078531584",
+  "used_pool_bytes": "49785856",
+  "active_task_count": "3",
+  "registered_tool_count": "4",
+  "frames": "50",
+  "crc_errors": "1",
+  "recoveries": "1",
+  "last_error_status": "6",
+  "last_exception": "0x54534554",
+  "task.0": "3,TempleHarness",
+  "task.1": "0,Adam Task CPU00",
+  "task.2": "5,TH Exec"
+}
+```
+
+![gen_010 · STATE_DUMP ve istisna](screenshots/120_gen_010_state_dump.png)
+
+## 2026-12-03 · 06:46 TRT · MiniLM · Canlı token çıkışı
+
+PID 75. COM1 akışında sekizinci token, ID 421.
+
+![MiniLM · Canlı token çıkışı](screenshots/121_gen_010_live_tokens.png)
+
+## 2026-12-03 · 06:46 TRT · MiniLM · 640×480 kokpit
+
+PID 75. Gerçek guest üretimi ve Python referansı birebir.
+
+```json
+{
+  "prompt": "Once upon a time",
+  "requested": 32,
+  "count": 32,
+  "tokens": [
+    432,
+    383,
+    286,
+    261,
+    376,
+    298,
+    315,
+    421,
+    395,
+    317,
+    426,
+    338,
+    401,
+    396,
+    267,
+    337,
+    410,
+    408,
+    419,
+    292,
+    411,
+    322,
+    265,
+    282,
+    295,
+    433,
+    426,
+    385,
+    328,
+    432,
+    358,
+    394
+  ],
+  "prompt_tokens": [
+    1,
+    403,
+    407,
+    261,
+    378
+  ],
+  "tokens_per_second": 23.557,
+  "arena_bytes": 1323712,
+  "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+}
+```
+
+![MiniLM · 640×480 kokpit](screenshots/122_gen_010_minilm.png)
+
+## 2026-12-03 · 06:46 TRT · MiniLM · Python/HolyC token karşılaştırması
+
+```json
+[
+  {
+    "prompt": "Once upon a time",
+    "requested": 32,
+    "count": 32,
+    "tokens": [
+      432,
+      383,
+      286,
+      261,
+      376,
+      298,
+      315,
+      421,
+      395,
+      317,
+      426,
+      338,
+      401,
+      396,
+      267,
+      337,
+      410,
+      408,
+      419,
+      292,
+      411,
+      322,
+      265,
+      282,
+      295,
+      433,
+      426,
+      385,
+      328,
+      432,
+      358,
+      394
+    ],
+    "prompt_tokens": [
+      1,
+      403,
+      407,
+      261,
+      378
+    ],
+    "tokens_per_second": 23.557,
+    "arena_bytes": 1323712,
+    "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+  },
+  {
+    "prompt": "One day, Lily",
+    "requested": 24,
+    "count": 24,
+    "tokens": [
+      269,
+      368,
+      302,
+      382,
+      276,
+      337,
+      299,
+      322,
+      265,
+      282,
+      295,
+      433,
+      426,
+      342,
+      394,
+      261,
+      370,
+      268,
+      414,
+      444,
+      335,
+      261,
+      370,
+      268
+    ],
+    "prompt_tokens": [
+      1,
+      385,
+      328,
+      432,
+      317
+    ],
+    "tokens_per_second": 25.199,
+    "arena_bytes": 1323712,
+    "text": "One day, Lily and Ben were playing in the park. They saw a big box with a big b"
+  },
+  {
+    "prompt": "",
+    "requested": 12,
+    "count": 12,
+    "tokens": [
+      403,
+      407,
+      261,
+      378,
+      432,
+      383,
+      286,
+      261,
+      376,
+      298,
+      315,
+      421
+    ],
+    "prompt_tokens": [
+      1
+    ],
+    "tokens_per_second": 28.625,
+    "arena_bytes": 1323712,
+    "text": " Once upon a time, there was a little girl"
+  },
+  {
+    "prompt": "Once upon a time",
+    "requested": 84,
+    "count": 84,
+    "tokens": [
+      432,
+      383,
+      286,
+      261,
+      376,
+      298,
+      315,
+      421,
+      395,
+      317,
+      426,
+      338,
+      401,
+      396,
+      267,
+      337,
+      410,
+      408,
+      419,
+      292,
+      411,
+      322,
+      265,
+      282,
+      295,
+      433,
+      426,
+      385,
+      328,
+      432,
+      358,
+      394,
+      261,
+      370,
+      432,
+      352,
+      266,
+      268,
+      388,
+      426,
+      338,
+      391,
+      266,
+      267,
+      337,
+      335,
+      312,
+      432,
+      398,
+      312,
+      286,
+      267,
+      414,
+      270,
+      333,
+      415,
+      426,
+      338,
+      261,
+      419,
+      355,
+      311,
+      357,
+      432,
+      313,
+      457,
+      303,
+      359,
+      337,
+      335,
+      265,
+      268,
+      388,
+      450,
+      436,
+      320,
+      285,
+      357,
+      336,
+      432,
+      313,
+      452,
+      406,
+      432
+    ],
+    "prompt_tokens": [
+      1,
+      403,
+      407,
+      261,
+      378
+    ],
+    "tokens_per_second": 24.496,
+    "arena_bytes": 1323712,
+    "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high. She asked her mom, \"Can I play with the ball?\" Her mom said, \"Yes,"
+  }
+]
+```
+
+## 2026-12-03 · 06:46 TRT · gen_010 · Kalıcılık ve fitness
+
+Yeni PID 75 ile ikinci soğuk açılış 4032.628 ms. Disk nonce değeri birebir eşleşti.
+
+```json
+{
+  "cold_boot_to_ready_ms": 4039.838,
+  "free_ram_bytes": 2087444480,
+  "com1_rtt_ms": 0.369,
+  "com1_throughput_kbps": 481.112,
+  "com1_write_ms": 1933.429,
+  "com1_read_ms": 246.057,
+  "jit_loop_ms": 113.856,
+  "jit_transport": "batch",
+  "active_task_count": 2,
+  "ram_mib": 2048,
+  "total_pool_bytes": 2142068736,
+  "used_pool_bytes": 49492992,
+  "task_watchdog_recovery_ms": 0.209,
+  "task_timeout_round_trip_ms": 152.285,
+  "task_watchdog_pid": 75,
+  "state_dump_rtt_ms": 3.352,
+  "minilm_tokens_per_second": 23.557,
+  "minilm_arena_bytes": 1323712,
+  "minilm_exact_tokens": 152,
+  "minilm_cases": [
+    {
+      "prompt": "Once upon a time",
+      "requested": 32,
+      "count": 32,
+      "tokens": [
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394
+      ],
+      "prompt_tokens": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "tokens_per_second": 23.557,
+      "arena_bytes": 1323712,
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw"
+    },
+    {
+      "prompt": "One day, Lily",
+      "requested": 24,
+      "count": 24,
+      "tokens": [
+        269,
+        368,
+        302,
+        382,
+        276,
+        337,
+        299,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        342,
+        394,
+        261,
+        370,
+        268,
+        414,
+        444,
+        335,
+        261,
+        370,
+        268
+      ],
+      "prompt_tokens": [
+        1,
+        385,
+        328,
+        432,
+        317
+      ],
+      "tokens_per_second": 25.199,
+      "arena_bytes": 1323712,
+      "text": "One day, Lily and Ben were playing in the park. They saw a big box with a big b"
+    },
+    {
+      "prompt": "",
+      "requested": 12,
+      "count": 12,
+      "tokens": [
+        403,
+        407,
+        261,
+        378,
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421
+      ],
+      "prompt_tokens": [
+        1
+      ],
+      "tokens_per_second": 28.625,
+      "arena_bytes": 1323712,
+      "text": " Once upon a time, there was a little girl"
+    },
+    {
+      "prompt": "Once upon a time",
+      "requested": 84,
+      "count": 84,
+      "tokens": [
+        432,
+        383,
+        286,
+        261,
+        376,
+        298,
+        315,
+        421,
+        395,
+        317,
+        426,
+        338,
+        401,
+        396,
+        267,
+        337,
+        410,
+        408,
+        419,
+        292,
+        411,
+        322,
+        265,
+        282,
+        295,
+        433,
+        426,
+        385,
+        328,
+        432,
+        358,
+        394,
+        261,
+        370,
+        432,
+        352,
+        266,
+        268,
+        388,
+        426,
+        338,
+        391,
+        266,
+        267,
+        337,
+        335,
+        312,
+        432,
+        398,
+        312,
+        286,
+        267,
+        414,
+        270,
+        333,
+        415,
+        426,
+        338,
+        261,
+        419,
+        355,
+        311,
+        357,
+        432,
+        313,
+        457,
+        303,
+        359,
+        337,
+        335,
+        265,
+        268,
+        388,
+        450,
+        436,
+        320,
+        285,
+        357,
+        336,
+        432,
+        313,
+        452,
+        406,
+        432
+      ],
+      "prompt_tokens": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "tokens_per_second": 24.496,
+      "arena_bytes": 1323712,
+      "text": "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to play with it, but it was too high. She asked her mom, \"Can I play with the ball?\" Her mom said, \"Yes,"
+    }
+  ]
+}
+```
+
+![gen_010 · Kalıcılık ve fitness](screenshots/123_gen_010_fitness.png)
+
+## 2026-12-03 · 06:46 TRT · gen_010 · Terfi
+
+gen_009 üzerine salt okunur overlay. SHA-256 `2e58b499389be35b9c454e3edf4dcbb4c0aa5984f358fa34f0bff9dc438bf33a`.
+
+## 2026-12-03 · 06:46 TRT · gen_009 · MCP stdio
+
+PID 13. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_009 · MCP stdio](screenshots/124_gen_009_mcp.png)
+
+## 2026-12-03 · 06:46 TRT · gen_010 · MCP stdio
+
+PID 27. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_010 · MCP stdio](screenshots/125_gen_010_mcp.png)
+
+## 2026-12-03 · 06:48 TRT · gen_009 · MCP stdio
+
+PID 15. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_009 · MCP stdio](screenshots/126_gen_009_mcp.png)
+
+## 2026-12-03 · 06:48 TRT · gen_010 · MCP stdio
+
+PID 30. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_010 · MCP stdio](screenshots/127_gen_010_mcp.png)
+
+## 2026-12-03 · 06:49 TRT · Faz 4 · QCOW2 zinciri
+
+On bir imajın `qemu-img check`, 0444 izinleri ve SHA-256 özetleri doğrulandı. gen_000–gen_009 başlangıç baytlarıyla eşleşti. gen_010 backing dosyası gen_009.qcow2. Dağıtım ZIP SHA-256 `c838694eb6c466aa70b7f8ca618106709b2094b77feb1824eb4a7e5697001472`.
+
+## 2026-12-03 · 06:49 TRT · Ajan köprüsü · MCP yanıt biçimi
+
+Gerçek MCP istemcisi EXEC sözlüğünü JSON text içeriği olarak döndürdü. Köprü, hem MCP structuredContent hem tek JSON text yanıtından aynı sağlayıcı nesnesini kuracak şekilde güncellendi.
+
+## 2026-12-03 · 06:49 TRT · gen_009 · MCP stdio
+
+PID 15. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_009 · MCP stdio](screenshots/128_gen_009_mcp.png)
+
+## 2026-12-03 · 06:49 TRT · gen_010 · MCP stdio
+
+PID 30. MCP initialize ve 13 araç keşfi. STATE_DUMP, EXEC, SYS.CACHE, arena ve QMP snapshot dönüşü doğrulandı. VGA PNG gerçek MCP yanıtından.
+
+![gen_010 · MCP stdio](screenshots/129_gen_010_mcp.png)
+
+## 2026-12-03 · 06:49 TRT · vLLM / Gemini · Sağlayıcı şemaları
+
+Her adaptör iki yerel HTTP turu tamamladı. vLLM, COM1 JIT ile 56 ve Gemini 72 aldı. Gemini oturumuna gerçek QEMU 640×480 PNG’si taşındı. HTTP cevapları test sunucusundan, araç sonuçlarının tamamı gerçek MCP ve QEMU oturumundan.
+
+![vLLM / Gemini · Sağlayıcı şemaları](screenshots/130_gen_010_agent_bridge.png)
+
+## 2026-12-03 · 06:50 TRT · MiniLM · Bellek tekrar ölçümü
+
+PID 25. Model bir kez yüklendikten sonra üç ek çıkarımda MEM ve arena değerleri birebir eşleşti. MEM {'contiguous_free_bytes': 2086917632, 'active_task_count': 2, 'total_pool_bytes': 2142068736, 'used_pool_bytes': 42642944}, arena {'capacity_bytes': 16777216, 'used_bytes': 0}.

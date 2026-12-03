@@ -1,6 +1,6 @@
 # Fitness sonuçları
 
-Ölçümler Linux x86-64, QEMU 10.0.13, TCG ve tek vCPU ile alındı. İlk altı satır önceki terfilerin sonuçlarını korur. Faz 3 satırları, her adayın iki gerçek QEMU sürecinde aldığı kabul ölçümleridir. Boş değerler ilgili terfide ölçüm yapılmadığını gösterir.
+Ölçümler Linux x86-64, QEMU 10.0.13, TCG ve tek vCPU ile alındı. İlk altı satır önceki terfilerin sonuçlarını korur. Faz 3 ve Faz 4 satırları, her adayın iki gerçek QEMU sürecinde aldığı kabul ölçümleridir. Boş değerler ilgili terfide ölçüm yapılmadığını gösterir.
 
 | Nesil | RAM (MiB) | İlk PONG (ms) | Kesintisiz serbest bellek (bayt) | COM1 RTT (ms) | COM1 64 KiB (kbps) | 100 JIT bloğu (ms) | Boşta görev |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -14,6 +14,7 @@
 | `gen_007` | 2048 | 4093.678 | 2,104,355,840 | 0.418 | 474.205 | 122.717 | 2 |
 | `gen_008` | 2048 | 4008.382 | 2,104,347,136 | 0.398 | 390.324 | 111.416 | 2 |
 | `gen_009` | 2048 | 4039.183 | 2,087,542,784 | 0.614 | 426.236 | 83.279 | 2 |
+| `gen_010` | 2048 | 4039.838 | 2,087,444,480 | 0.369 | 481.112 | 113.856 | 2 |
 
 İlk beş terfide en hızlı toplu JIT `gen_004` üzerinde 128,740 ms oldu. `gen_005`, altın imaja göre 137,97 MiB daha büyük bir kesintisiz blok ve dört daha az boşta görev sağladı. Bu nesilde derlemesiz `SYS.CACHE` çağrısının medyanı 0,742 ms, eşdeğer JIT çağrısının medyanı 2,883 ms idi.
 
@@ -26,6 +27,7 @@
 | `gen_007` | 0.172 | 152.098 | — | — | — | — | — |
 | `gen_008` | 2.170 | 177.903 | 2.942 | — | — | — | — |
 | `gen_009` | 0.293 | 151.737 | 3.480 | 0.997 | — | — | 0.000 |
+| `gen_010` | 0.209 | 152.285 | 3.352 | — | — | — | — |
 
 | Snapshot profili | İlk PONG (ms) | savevm (ms) | loadvm (ms) |
 |---|---:|---:|---:|
@@ -39,3 +41,20 @@ Watchdog temizleme süresi guest’in zaman aşımını algılamasından işçiy
 `gen_009` 2,087,542,784 bayt kesintisiz serbest bellekle açıldı. Arena 16 MiB kapasiteyle 8 MiB tahsisten sonra sıfıra döndü. Ana havuzun toplam, serbest ve kullanılan değerleri aynı kaldı.
 
 [Ham terfi verileri](FITNESS.json) · [Ekran görüntülü deney günlüğü](JOURNAL.md)
+
+
+## Faz 4 · MiniLM
+
+| Model girdisi | Eşleşen greedy token | Guest token/s | Arena bayt |
+|---|---:|---:|---:|
+| Once upon a time | 32/32 | 23.557 | 1,323,712 |
+| One day, Lily | 24/24 | 25.199 | 1,323,712 |
+| (boş prompt) | 12/12 | 28.625 | 1,323,712 |
+| Once upon a time | 84/84 | 24.496 | 1,323,712 |
+
+
+Dört koşuda prompt tokenları, COM1 ara token çerçeveleri, son token dizileri ve
+tam UTF-8 metin Python THLM1 referansıyla birebir eşleşti. İlk üretim
+hızı model yükleme, prompt işleme ve COM1 token akışını içerir. Her çağrının
+öncesinde ve sonrasında arena kullanım baytı aynıydı. Model veri dosyası
+301.367 bayt. [Token dizileri ve görsel kanıt](JOURNAL.md).

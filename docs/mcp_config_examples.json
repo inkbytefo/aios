@@ -1,0 +1,11 @@
+{
+  "codex_cli": "codex mcp add templeharness -- /absolute/aios/.venv/bin/python -m templeharness.mcp_server --state /absolute/aios/state --generation gen_010",
+  "codex_config_toml": "[mcp_servers.templeharness]\ncommand = \"/absolute/aios/.venv/bin/python\"\nargs = [\"-m\", \"templeharness.mcp_server\", \"--state\", \"/absolute/aios/state\", \"--generation\", \"gen_010\"]\ncwd = \"/absolute/aios\"\ntool_timeout_sec = 180\n",
+  "mcpServers": {
+    "templeharness": {
+      "command": "/absolute/aios/.venv/bin/python",
+      "args": ["-m", "templeharness.mcp_server", "--state", "/absolute/aios/state", "--generation", "gen_010"],
+      "env": {"PYTHONPATH": "/absolute/aios"}
+    }
+  }
+}
